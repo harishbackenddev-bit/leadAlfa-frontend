@@ -223,7 +223,7 @@ export function mapSubmissionToYourSubmissionUI(submission) {
     totalAttempts: attempts.length,
     totalFiles,
     attempts,
-    // Back-compat for older callers that expect a flat latest submission.
+    
     noteToBrand: latest.noteToBrand,
     captionOrHook: latest.captionOrHook,
     files: latest.files,
@@ -281,7 +281,7 @@ export function mapSubmissionToRevisionUI(submission, jobMeta = {}) {
     fileGroups.revision.length > 0 ||
     fileGroups.rejected.length > 0;
   const totalRequests = submission.totalRevisionRequests ?? 0;
-  // Next attempt number (initial submit = 1, first resubmit = 2, …). Cap at max.
+  
   const currentRevision = Math.min(totalRequests + 1, MAX_REVISIONS);
 
   return {

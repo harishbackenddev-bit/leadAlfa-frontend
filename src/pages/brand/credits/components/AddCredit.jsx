@@ -2,7 +2,7 @@ import React from "react";
 import { Layers, Image, DollarSign, MessageSquare, Star } from "lucide-react";
 
 const PricingPage = ({ onBuy }) => {
-  // Data for the pricing tiers to make the code cleaner
+  
   const tiers = [
     {
       title: "5 PACK",
@@ -20,7 +20,7 @@ const PricingPage = ({ onBuy }) => {
       videos: "20",
       photos: "60",
       unitPrice: "$112",
-      isPopular: true, // This controls the blue highlight style
+      isPopular: true, 
     },
     {
       title: "50 PACK",

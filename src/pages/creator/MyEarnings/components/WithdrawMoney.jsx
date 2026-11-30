@@ -71,7 +71,7 @@ export default function WithdrawMoney({
   };
 
   const handleWithdrawNow = async () => {
-    if (step === "loading") return; // double-click guard
+    if (step === "loading") return; 
     setError("");
     setStep("loading");
     try {

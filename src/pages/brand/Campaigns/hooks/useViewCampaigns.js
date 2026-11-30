@@ -21,7 +21,7 @@ export const useViewCampaigns = ({
   page = 1,
   itemsPerPage = 9,
 } = {}) => {
-  // Fetch campaigns using React Query with factory options
+  
   const {
     data: response,
     isLoading,
@@ -38,7 +38,7 @@ export const useViewCampaigns = ({
     })
   );
 
-  // Extract campaigns array from response
+  
   const allCampaigns = useMemo(() => {
     if (!response) return [];
     return response?.campaigns || [];
@@ -61,10 +61,10 @@ export const useViewCampaigns = ({
     };
   }, [response, allCampaigns, page, itemsPerPage]);
 
-  // Get campaigns by tab name (memoized callback)
+  
   const getCampaignsByTab = useCallback(() => allCampaigns, [allCampaigns]);
 
-  // Get campaign counts by status (memoized)
+  
   const campaignCounts = useMemo(() => {
     return {
       active: 0,
@@ -74,20 +74,20 @@ export const useViewCampaigns = ({
     };
   }, [paginationData.totalItems]);
 
-  // Refetch handler (memoized callback)
+  
   const handleRefetch = useCallback(() => {
     return refetch();
   }, [refetch]);
 
-  // Check if campaigns exist
+  
   const hasCampaigns = useMemo(() => allCampaigns.length > 0, [allCampaigns]);
 
   return {
-    // Data
+    
     campaigns: paginationData.campaigns,
     allCampaigns,
 
-    // Pagination
+    
     pagination: {
       currentPage: paginationData.currentPage,
       totalPages: paginationData.totalPages,
@@ -99,16 +99,16 @@ export const useViewCampaigns = ({
       hasPreviousPage: paginationData.hasPreviousPage,
     },
 
-    // Loading states
+    
     isLoading,
     isFetching,
     isRefetching,
 
-    // Error states
+    
     isError,
     error,
 
-    // Utility functions
+    
     getCampaignsByTab,
     campaignCounts,
     refetch: handleRefetch,

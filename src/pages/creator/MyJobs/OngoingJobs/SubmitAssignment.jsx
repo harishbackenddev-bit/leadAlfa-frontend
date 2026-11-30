@@ -365,8 +365,8 @@ export default function SubmitAssignment() {
     ) : null;
 
   useEffect(() => {
-    // After submit, submission refetch would redirect to job detail — block until
-    // the user closes the success modal.
+    
+    
     if (submitSucceededRef.current || showSuccessModal) return;
     if (submissionLoading || !hasExistingSubmission || isResubmitMode) return;
     navigate(`/creator/my-jobs/${id}`, { replace: true });

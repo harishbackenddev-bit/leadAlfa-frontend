@@ -56,10 +56,10 @@ export default function EditCampaigns() {
 
   const rawStatus = getRawCampaignStatus(campaign);
   const isPublished = rawStatus === "active";
-  // Published campaigns stay editable (no second payment). Only closed ones are read-only.
+  
   const isEditLocked = rawStatus === "closed";
-  // After payment the price-defining fields (creators, video length, add-ons,
-  // compensation type) are frozen; everything else can be updated normally.
+  
+  
   const isPricingLocked =
     isPublished ||
     String(campaign?.invoice?.paymentStatus ?? "").toLowerCase() === "paid";
@@ -73,7 +73,7 @@ export default function EditCampaigns() {
 
     const fd = buildCampaignFormData({ formData, productImage, moodboardFiles });
     if (isPricingLocked) {
-      // Paid campaign: never send the frozen pricing fields (server rejects changes).
+      
       ["numberOfCreators", "videoLength", "compensationType", "addOns"].forEach((key) =>
         fd.delete(key)
       );
@@ -96,8 +96,8 @@ export default function EditCampaigns() {
   };
 
 
-  // One-time payment for a DRAFT. The server activates the campaign when
-  // TradeSafe confirms the deposit; the client never calls POST /publish.
+  
+  
   const handlePublishCampaign = async (campaignPublicId) => {
     if (isSubmitting) return;
 
@@ -105,7 +105,7 @@ export default function EditCampaigns() {
       throw new Error("Please select a payment method first");
     }
 
-    // Must happen inside the click gesture, before any await.
+    
     const paymentTab = openPaymentTab();
 
     setIsSubmitting(true);

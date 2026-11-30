@@ -265,8 +265,8 @@ export default function CampaignForm({
   const isAddOnsStep = currentStepMeta?.key === "addons";
   const stepContinueLabel = continueLabel || (isAddOnsStep ? "Save & Continue" : "Continue");
   const canPublish = Boolean(campaignPublicId) || isGiftCampaign;
-  // Payment UI (method picker, TradeSafe fee, "payment required" banner) only
-  // exists while a DRAFT is being published. Published campaigns never pay again.
+  
+  
   const paymentRequired =
     Boolean(onPublishCampaign) && !isGiftCampaign && !isPricingLocked;
 

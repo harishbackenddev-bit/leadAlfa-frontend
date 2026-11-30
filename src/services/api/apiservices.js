@@ -1283,9 +1283,7 @@ export const updateUserFeedback = async (publicId, payload) => {
 };
 
 
-// ============================================================
-// TradeSafe Campaign Funding APIs
-// ============================================================
+
 export const getEstimatedFee = async (campaignId) => {
   try {
     const response = await axiosInstance.get(
@@ -1297,9 +1295,7 @@ export const getEstimatedFee = async (campaignId) => {
   }
 };
 
-// ============================================================
-// ✅ Fund Campaign (with paymentMethod)
-// ============================================================
+
 export const fundCampaign = async (campaignId, payload = {}) => {
   try {
     const response = await axiosInstance.post(
@@ -1437,7 +1433,7 @@ export const getCreatorTransactions = async (params = {}) => {
   }
 };
 
-// Creator — submit new bank change request
+
 export const requestBankAccountChange = async (payload) => {
   try {
     const response = await axiosInstance.post(
@@ -1450,7 +1446,7 @@ export const requestBankAccountChange = async (payload) => {
   }
 };
 
-// 🔥 Creator — get my own requests
+
 export const getMyBankChangeRequests = async () => {
   try {
     const response = await axiosInstance.get(
@@ -1462,7 +1458,7 @@ export const getMyBankChangeRequests = async () => {
   }
 };
 
-// ✅ Cancel creator escrow
+
 export const cancelCreatorEscrow = async (campaignId, payload) => {
   try {
     const response = await axiosInstance.post(
@@ -1476,9 +1472,7 @@ export const cancelCreatorEscrow = async (campaignId, payload) => {
 };
 
 
-// ============================================================
-// ✅ Payment Methods (fetch available for campaign)
-// ============================================================
+
 export const getPaymentMethods = async (campaignId) => {
   try {
     const response = await axiosInstance.get(
@@ -1490,9 +1484,7 @@ export const getPaymentMethods = async (campaignId) => {
   }
 };
 
-// ============================================================
-// ✅ Generate Funding Quote (method-specific)
-// ============================================================
+
 export const generateFundingQuote = async (campaignId, paymentMethod) => {
   try {
     const response = await axiosInstance.post(

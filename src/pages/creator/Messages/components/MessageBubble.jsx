@@ -1,5 +1,5 @@
 export default function MessageBubble({ message, isOwn, showTime = true }) {
-  // Treat both single-file messages and grouped media as "has media"
+  
   const hasMedia = !!(
     (message && message.file) ||
     (message && message.fileType === 'media-group') ||

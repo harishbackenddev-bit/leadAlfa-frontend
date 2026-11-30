@@ -36,7 +36,7 @@ function PingBrandButton({ job, onPingBrand }) {
     return () => clearInterval(timer);
   }, [allowed, nextAt]);
 
-  // Re-evaluate label when `now` ticks.
+  
   void now;
 
   if (!allowed) {
@@ -118,7 +118,7 @@ export default function MyJobGridCard({
       );
     }
 
-    // workStatus from API drives creator action CTAs.
+    
     if (workStatus === "submit") {
       return (
         <Button
@@ -144,7 +144,7 @@ export default function MyJobGridCard({
       );
     }
 
-    // workStatus === null: pending_review → Ping Brand; approved → Rate & Review
+    
     if (workStatus === null) {
       if (status === "completed") {
         return (
@@ -158,7 +158,7 @@ export default function MyJobGridCard({
         );
       }
 
-      // Under review (after submit or resubmit) — ping brand, not View Details.
+      
       if (status === "in_review") {
         return <PingBrandButton job={job} onPingBrand={onPingBrand} />;
       }
@@ -175,7 +175,7 @@ export default function MyJobGridCard({
       );
     }
 
-    // Legacy payloads without workStatus.
+    
     if (status === "active") {
       return (
         <Button

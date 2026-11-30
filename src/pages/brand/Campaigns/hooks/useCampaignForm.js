@@ -37,7 +37,7 @@ export const initialFormData = {
   moodboardSource: "url",
   moodboardUrl: "",
   selectedAddOns: [],
-  // Legacy fields kept for API compatibility
+  
   platforms: [],
   usageRights: "",
   customUsageRights: "",

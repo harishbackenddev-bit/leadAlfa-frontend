@@ -80,7 +80,7 @@ function DeleteConfirmationModal({
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    // Pause any playing videos in background when modal opens
+    
     const videos = document.querySelectorAll("video");
     videos.forEach((video) => {
       if (!video.paused) {

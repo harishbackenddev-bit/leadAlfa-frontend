@@ -1,4 +1,4 @@
-// tabs/ConfigureCreatorsTab.jsx
+
 import React, { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -8,8 +8,8 @@ import {
   fundCreator,
 } from "../../../../../../services/api/apiservices";
 
-// ========== COMMISSION CONSTANTS ==========
-const BRAND_SERVICE_FEE_RATE = 0.05; // 5% Brand Service Fee
+
+const BRAND_SERVICE_FEE_RATE = 0.05; 
 
 export default function ConfigureCreatorsTab({
   campaignId,
@@ -139,12 +139,12 @@ export default function ConfigureCreatorsTab({
 
 
 
-      // STEP 2: Fund from brand's wallet
+      
       await fundCreator(data.transactionId);
 
 
 
-      // STEP 3: Refresh data
+      
       await refetch();
       await refetchStatus();
     } catch (err) {
@@ -277,7 +277,7 @@ export default function ConfigureCreatorsTab({
 
       <div className="space-y-3">
         {creators.map((creator) => {
-          // Find this creator's transaction in payment status
+          
           const creatorTx = paymentStatus?.transactions?.find(
             (t) => t.creatorId === creator.id
           );

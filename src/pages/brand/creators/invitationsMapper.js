@@ -103,7 +103,7 @@ export const mapCreatorToPickerOption = (creator = {}) => ({
 
 /** Map a brand campaign record to a `<select>` option { value, label, raw }. */
 export const mapCampaignToOption = (campaign = {}) => ({
-  value: campaign?.id, // numeric id required by /campaigns/:id/invitations
+  value: campaign?.id, 
   label:
     campaign?.campaignTitle?.trim() ||
     campaign?.title?.trim() ||
@@ -175,7 +175,7 @@ export const parseApiError = (
   if (!error) return fallback;
   if (typeof error === "string") return error;
 
-  // Direct shapes thrown by apiservices.js (`error.response?.data || error.message`)
+  
   const direct =
     error.error ||
     error.message ||
@@ -184,7 +184,7 @@ export const parseApiError = (
     null;
   if (direct && typeof direct === "string") return direct;
 
-  // Axios error fallback (in case caller forgets to unwrap)
+  
   const axiosData = error.response?.data;
   if (axiosData) {
     if (typeof axiosData === "string") return axiosData;
@@ -212,14 +212,14 @@ export const extractConflictingCreatorIds = (errorMessage) => {
   if (!errorMessage || typeof errorMessage !== "string") return [];
   const ids = new Set();
 
-  // "Creator with ID <n>"
+  
   const singleRe = /creator\s+with\s+id\s+(\d+)/gi;
   let match;
   while ((match = singleRe.exec(errorMessage)) !== null) {
     ids.add(Number(match[1]));
   }
 
-  // "creator IDs: 1, 2, 3"
+  
   const listRe = /creator\s+ids?\s*:\s*([0-9,\s]+)/i;
   const listMatch = listRe.exec(errorMessage);
   if (listMatch?.[1]) {
@@ -256,13 +256,13 @@ export const humanizeApiError = (errorMessage, idToName) => {
 
   let result = errorMessage;
 
-  // 1. "Creator with ID <n>" → "<Name>"
+  
   result = result.replace(
     /creator\s+with\s+id\s+(\d+)/gi,
     (match, id) => lookup(id) || match
   );
 
-  // 2. "creator IDs: 9, 12, 13" → "creators: User One, User Two, User Three"
+  
   result = result.replace(
     /creator\s+ids?\s*:\s*([0-9,\s]+)/gi,
     (match, idsBlob) => {
@@ -277,8 +277,8 @@ export const humanizeApiError = (errorMessage, idToName) => {
     }
   );
 
-  // 3. Standalone "ID <n>" leftovers (only after rule #1 already mapped some)
-  //    e.g. "ID 50 ..." in custom backend strings.
+  
+  
   result = result.replace(/\bID\s+(\d+)\b/g, (match, id) => {
     const name = lookup(id);
     return name ? name : match;

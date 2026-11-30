@@ -36,7 +36,7 @@ export default function ProposalsTab({ campaignId }) {
   const [expandedId, setExpandedId] = useState(null);
   const [confirmState, setConfirmState] = useState(null);
 
-  // ✅ LOCK: jab tak ek transaction puri na ho, doosri start nahi hogi
+  
   const [processingProposalId, setProcessingProposalId] = useState(null);
 
   const { data: response, isLoading, isError } = useQuery({
@@ -74,18 +74,18 @@ export default function ProposalsTab({ campaignId }) {
       const target = variables.proposal;
       setConfirmState(null);
 
-      // ---------- DECLINE ----------
+      
       if (variables.newStatus !== "accepted") {
         showNotification({
           type: "success",
           message: "Proposal declined.",
           description: "The creator has been notified.",
         });
-        setProcessingProposalId(null); // ✅ unlock
+        setProcessingProposalId(null); 
         return;
       }
 
-      // ---------- ACCEPT ----------
+      
       showNotification({
         type: "success",
         message: "Proposal accepted!",
@@ -157,12 +157,12 @@ export default function ProposalsTab({ campaignId }) {
             "Escrow could not be created. Please check Creators tab.",
         });
       } finally {
-        setProcessingProposalId(null); // ✅ UNLOCK — ab next transaction start ho sakti hai
+        setProcessingProposalId(null); 
         goToMessages(data);
       }
     },
     onError: (err) => {
-      setProcessingProposalId(null); // ✅ unlock on error
+      setProcessingProposalId(null); 
       setConfirmState(null);
       showNotification({
         type: "error",
@@ -178,7 +178,7 @@ export default function ProposalsTab({ campaignId }) {
   }, []);
 
   const handleAcceptClick = useCallback((proposal) => {
-    // ✅ Guard: agar koi transaction already chal rahi hai to ignore
+    
     if (processingProposalId !== null) return;
     setConfirmState({ variant: "accept", proposal });
   }, [processingProposalId]);
@@ -192,7 +192,7 @@ export default function ProposalsTab({ campaignId }) {
     const { variant, proposal } = confirmState || {};
     if (!proposal) return;
 
-    setProcessingProposalId(proposal.id); // ✅ LOCK immediately
+    setProcessingProposalId(proposal.id); 
 
     changeStatus({
       applicationId: proposal.applicationId || proposal.id,
@@ -279,7 +279,7 @@ export default function ProposalsTab({ campaignId }) {
                 onAccept={handleAcceptClick}
                 onDecline={handleDeclineClick}
                 isProcessing={isProcessingThis}
-                disabled={isOtherCard} // ✅ doosre cards lock ho jayenge
+                disabled={isOtherCard} 
               />
             );
           })

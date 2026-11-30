@@ -164,7 +164,7 @@ export default function BankAccountSetup() {
     setError(null);
     setSuccess(null);
 
-    // Validate
+    
     if (!form.bank || !form.accountNumber || !form.idNumber) {
       setError("Please fill all required fields");
       return;

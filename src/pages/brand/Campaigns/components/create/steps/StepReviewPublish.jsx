@@ -111,8 +111,8 @@ export default function StepReviewPublish({
   };
 
 
-  // Use the server quote as the single source of truth: TradeSafe only accepts
-  // whole rand, so the payable total is rounded up and shown with a rounding line.
+  
+  
   const roundingAmount = Number(fundingQuote?.roundingAmount || 0);
   const finalTotal =
     showAmounts && fundingQuote?.totalAmountDue != null

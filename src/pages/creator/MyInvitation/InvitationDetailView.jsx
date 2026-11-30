@@ -75,9 +75,9 @@ export default function InvitationDetailView() {
     );
   }, [activeResp, campaignPublicId, campaignNumericId]);
 
-  // Merge: full campaign wins, invitation stub fills the gaps if anything
-  // is missing (defensive — slim payloads are still useful while loading
-  // or if the campaign is no longer in the active list).
+  
+  
+  
   const campaignData = useMemo(() => {
     const stub = invitationRaw?.campaign || {};
     if (!fullCampaign) return stub;
@@ -175,8 +175,8 @@ export default function InvitationDetailView() {
   const status = invitation.status;
   const isPending = status === "pending";
   const isAccepted = status === "accepted";
-  // Apply Now is shown ONLY when the creator has accepted AND we know
-  // which campaign to redirect to. Pending / declined never see it.
+  
+  
   const canApply = isAccepted && Boolean(invitation.campaignPublicId);
 
   const handleApply = () => {

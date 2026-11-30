@@ -75,7 +75,7 @@ function resolveUiStatus(job) {
   const rawStatus = String(job?.status || "")
     .toLowerCase()
     .replace(/\s+/g, "_");
-  // Application still awaiting brand accept/decline — never promote to active/submit.
+  
   if (["pending", "applied"].includes(rawStatus)) return "pending";
   if (["rejected", "declined"].includes(rawStatus)) return "rejected";
 
@@ -83,7 +83,7 @@ function resolveUiStatus(job) {
   if (workStatus === "submit") return "active";
   if (workStatus === "resubmit") return "in_revision";
 
-  // Explicit null from API: latest revision is pending_review or approved.
+  
   if (workStatus === null) {
     if (["completed", "done", "approved"].includes(rawStatus)) return "completed";
     return "in_review";
@@ -305,7 +305,7 @@ export function enrichJobWithActiveCampaign(card, activeCampaign) {
   if (activeCampaign.publicId) {
     enriched.id = activeCampaign.publicId;
     enriched.campaignPublicId = activeCampaign.publicId;
-    // Keep CreatorJob.publicId (JOB-…) for submission APIs — route uses CMP-… only.
+    
     if (!isCreatorJobPublicId(enriched.jobPublicId)) {
       const fromRaw = [card.jobPublicId, card.publicId, card.raw?.publicId].find(
         isCreatorJobPublicId
@@ -368,7 +368,7 @@ export function resolveJobFromRouteId(routeId, jobs = [], activeCampaigns = []) 
   });
   if (byCampaign) return byCampaign;
 
-  // No matching application/job — do not assume "pending" (avoids masking rejected).
+  
   return null;
 }
 

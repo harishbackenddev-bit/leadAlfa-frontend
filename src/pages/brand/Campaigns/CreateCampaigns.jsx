@@ -59,8 +59,8 @@ export default function CreateCampaigns() {
       throw new Error("Please select a payment method first");
     }
 
-    // Open the payment tab inside the click gesture (before any await),
-    // otherwise popup blockers stop it.
+    
+    
     const paymentTab = openPaymentTab();
 
     setIsSubmitting(true);
@@ -75,9 +75,9 @@ export default function CreateCampaigns() {
         throw new Error("Payment was not completed. Please try again.");
       }
 
-      // "paid"      -> campaign is live.
-      // "timeout" / "redirected" -> still confirming; it goes live automatically
-      //                             once TradeSafe confirms, and shows in the list.
+      
+      
+      
       invalidateCampaigns();
       navigate("/brand/campaigns");
     } catch (error) {

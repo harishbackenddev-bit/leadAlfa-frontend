@@ -35,7 +35,7 @@ export default function Messages() {
     selectedMessageIdRef.current = selectedMessageId;
   }, [selectedMessageId]);
 
-  // Fetch chat rooms on mount
+  
   useEffect(() => {
     const fetchRooms = async () => {
       try {
@@ -43,13 +43,13 @@ export default function Messages() {
         const response = await getChatRooms();
         const rooms = response?.rooms || response || [];
 
-        // Map to sidebar format — show the OTHER participant depending on current user's role
+        
 
         const mappedRooms = rooms.map((room) => {
           const brand = room.brand || room.brandDetails || null;
           const creator = room.creator || room.creatorDetails || null;
 
-          // Try multiple possible fields for the "other" participant
+          
           const otherCandidates =
             userRole === "brand"
               ? [
@@ -99,7 +99,7 @@ export default function Messages() {
 
         setChatRooms(mappedRooms);
 
-        // Auto-select first room on large screens
+        
         if (
           window.matchMedia("(min-width: 1024px)").matches &&
           mappedRooms.length > 0
@@ -116,7 +116,7 @@ export default function Messages() {
     fetchRooms();
   }, []);
 
-  // Fetch messages when a room is selected
+  
   useEffect(() => {
     if (!selectedMessageId) return;
 
@@ -126,7 +126,7 @@ export default function Messages() {
         const response = await getChatMessages(selectedMessageId);
         const messages = response?.messages || response || [];
 
-        // Map to chat format
+        
         const mappedMessages = messages.map((msg) => ({
           id: msg.id,
           text: msg.text || msg.message,
@@ -144,7 +144,7 @@ export default function Messages() {
 
         setChatMessages(mappedMessages);
 
-        // Mark room as read
+        
         markChatAsRead(selectedMessageId).catch(() => {});
         setChatRooms((prev) =>
           prev.map((room) =>
@@ -166,7 +166,7 @@ export default function Messages() {
     fetchMessages();
   }, [selectedMessageId]);
 
-  // Listen for new messages via socket
+  
   useEffect(() => {
     const cleanup = onNewMessage((newMsg) => {
       const activeRoomId = selectedMessageIdRef.current;
@@ -211,7 +211,7 @@ export default function Messages() {
         );
       }
 
-      // Update last message in sidebar
+      
       setChatRooms((prev) =>
         prev.map((room) =>
           String(room.id) === String(newMsg.chatRoomId)
@@ -234,7 +234,7 @@ export default function Messages() {
 
   const handleSelectMessage = (messageId) => {
     setSelectedMessageId(messageId);
-    setShowChat(true); // Show chat on mobile when message selected
+    setShowChat(true); 
   };
 
   const handleBackToSidebar = () => {
@@ -248,7 +248,7 @@ export default function Messages() {
     try {
       let mediaIds = [];
 
-      // Handle media upload for media-group (multiple files)
+      
       if (
         messageOrObj &&
         typeof messageOrObj === "object" &&
@@ -265,9 +265,9 @@ export default function Messages() {
         const uploadedMedia = await uploadChatMedia(formData);
         mediaIds = uploadedMedia.map((m) => m.id);
 
-        // Optimistically add to UI (use a temp client id)
+        
         const tempId = `temp_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
-        // create preview URLs for optimistic display
+        
         const filesPreviews = messageOrObj.files.map((fileObj) => ({
           id: Date.now() + Math.random(),
           file: URL.createObjectURL(fileObj.file),
@@ -288,7 +288,7 @@ export default function Messages() {
           isOwn: true,
         };
         setChatMessages((prev) => [...prev, newMessage]);
-        // send and reconcile
+        
         const ack = await socketSend(newMessage.text || "", mediaIds, tempId);
         if (ack && ack.message) {
           const serverMsg = ack.message;
@@ -320,7 +320,7 @@ export default function Messages() {
           });
         }
       }
-      // Handle single file upload
+      
       else if (
         messageOrObj &&
         typeof messageOrObj === "object" &&
@@ -334,7 +334,7 @@ export default function Messages() {
           mediaIds = uploadedMedia.map((m) => m.id);
         }
 
-        // Optimistically add to UI
+        
         const tempId = `temp_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
         const newMessage = {
           id: tempId,
@@ -382,9 +382,9 @@ export default function Messages() {
           });
         }
       }
-      // Plain text message
+      
       else {
-        // Optimistically add to UI
+        
         const tempId = `temp_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
         const newMessage = {
           id: tempId,
@@ -429,10 +429,10 @@ export default function Messages() {
         }
       }
 
-      // sending handled per-branch above (with ack reconciliation)
+      
     } catch (error) {
       console.error("Failed to send message:", error);
-      // Could add error notification here
+      
     }
   };
 

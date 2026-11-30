@@ -26,7 +26,7 @@ export function useBrandProfile() {
           dispatch(updateUser({ profile: normalized }));
         }
       } catch {
-        // Keep the profile already seeded from auth state.
+        
       } finally {
         if (!cancelled) setLoading(false);
       }

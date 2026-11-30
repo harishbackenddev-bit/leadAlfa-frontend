@@ -1,8 +1,8 @@
 import campaignImage from '../../../assets/images/brands/brandCreateCampaign.jpg';
 
-// Mock data for 50 campaigns with different statuses
+
 export const mockCampaigns = [
-  // Active Campaigns (15)
+  
   {
     id: '#123456',
     name: 'Summer Fashion Collection',
@@ -139,7 +139,7 @@ export const mockCampaigns = [
     status: 'Active'
   },
 
-  // Inactive Campaigns (15)
+  
   {
     id: '#123471',
     name: 'Winter Apparel Sale',
@@ -276,7 +276,7 @@ export const mockCampaigns = [
     status: 'Inactive'
   },
 
-  // Closed Campaigns (20)
+  
   {
     id: '#123486',
     name: 'Back to School Campaign',
@@ -459,7 +459,7 @@ export const mockCampaigns = [
   }
 ];
 
-// Filter functions
+
 export const getActiveCampaigns = () => mockCampaigns.filter(c => c.status === 'Active');
 export const getInactiveCampaigns = () => mockCampaigns.filter(c => c.status === 'Inactive');
 export const getClosedCampaigns = () => mockCampaigns.filter(c => c.status === 'Closed');

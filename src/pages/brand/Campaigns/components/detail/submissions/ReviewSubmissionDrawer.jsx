@@ -52,7 +52,7 @@ export default function ReviewSubmissionDrawer({
   useEffect(() => {
     if (!submission) return;
     setAssets(submission.assets?.map((asset) => ({ ...asset })) || []);
-    // Only clear feedback fields while the submission is still reviewable.
+    
     if (submission.isReviewable) {
       setRevisionFeedback("");
       setRejectionFeedback("");

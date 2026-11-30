@@ -50,18 +50,18 @@ export default function ApplyForm({
   const [file, setFile] = useState(null);
   const [fileName, setFileName] = useState("");
 
-  // Background upload state ---------------------------------------------------
-  // `mediaId` is set once Steps 1-3 succeed. Until then submit is blocked.
+  
+  
   const [phase, setPhase] = useState(UPLOAD_PHASES.IDLE);
   const [progress, setProgress] = useState(null);
   const [mediaId, setMediaId] = useState(null);
   const [uploadError, setUploadError] = useState(null);
 
-  // Step-4 submit state -------------------------------------------------------
+  
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
 
-  // Abort any in-flight upload if the user navigates away.
+  
   useEffect(() => {
     return () => abortRef.current?.abort();
   }, []);
@@ -76,7 +76,7 @@ export default function ApplyForm({
   };
 
   const startBackgroundUpload = async (picked) => {
-    // Cancel any previous upload before starting a fresh one.
+    
     abortRef.current?.abort();
 
     setMediaId(null);
@@ -214,11 +214,11 @@ export default function ApplyForm({
     }
   })();
 
-  // Visual progress percent (Step 2 dominates; other steps move the bar a bit).
+  
   const overallPercent = (() => {
     if (phase === UPLOAD_PHASES.SIGNATURE) return 3;
     if (phase === UPLOAD_PHASES.UPLOAD) {
-      return 5 + Math.round((progress?.percent ?? 0) * 0.9); // 5 → 95
+      return 5 + Math.round((progress?.percent ?? 0) * 0.9); 
     }
     if (phase === UPLOAD_PHASES.REGISTER) return 97;
     if (phase === UPLOAD_PHASES.DONE) return 100;

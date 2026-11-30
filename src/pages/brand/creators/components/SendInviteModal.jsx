@@ -80,8 +80,8 @@ export default function SendInviteModal({
     return list.map(mapCreatorToPickerOption).filter((opt) => opt.id);
   }, [creatorsResp]);
 
-  // id -> display name lookup, used to humanize backend error messages
-  // (backend says "Creator with ID 50", brands need "User One").
+  
+  
   const creatorIdToName = useMemo(() => {
     const map = new Map();
     creatorOptions.forEach((c) => {
@@ -121,9 +121,9 @@ export default function SendInviteModal({
     },
     onError: (error) => {
       const rawMessage = parseApiError(error, "Failed to send invitation.");
-      // Find IDs first (regex needs them before they're swapped for names)
+      
       const conflicts = extractConflictingCreatorIds(rawMessage);
-      // Then rewrite "Creator with ID 50" → "<Creator Name>"
+      
       const friendlyMessage = humanizeApiError(rawMessage, creatorIdToName);
       setSuccessMessage("");
       setErrorMessage(friendlyMessage);
@@ -136,15 +136,15 @@ export default function SendInviteModal({
     },
   });
 
-  // After success: keep the success banner visible briefly so the brand
-  // sees the confirmation, then auto-close. Cleared on unmount/re-open.
+  
+  
   useEffect(() => {
     if (!successMessage || !open) return undefined;
     const timer = setTimeout(() => {
       handleClose();
     }, SUCCESS_AUTOCLOSE_MS);
     return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    
   }, [successMessage, open]);
 
   /* -------------------- helpers -------------------- */
@@ -167,7 +167,7 @@ export default function SendInviteModal({
 
   const isLocked = isSending || Boolean(successMessage);
 
-  // Clear inline error whenever the user changes input that could resolve it.
+  
   const clearError = () => {
     if (errorMessage) setErrorMessage("");
     if (conflictIds.length) setConflictIds([]);

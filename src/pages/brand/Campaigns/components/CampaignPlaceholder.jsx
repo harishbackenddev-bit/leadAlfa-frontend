@@ -6,7 +6,7 @@ import CampaignCard from '../../../creator/ExploreCampaigns/components/CampaignC
 import demoVideoUrl from '../../../../assets/images/creator/thumbanilvideo.png';
 import campaignImage from '../../../../assets/images/creator/explorcampagainImag.png';
 import CampaignsNav, { navLinks } from './CampaignsNav';
-// Tables moved to /brand/campaigns/allCampaigns (ViewAllCampaigns)
+
 import { motion } from 'framer-motion';
 import { PlayIcon ,ChevronRightIcon ,ChevronLeftIcon} from '../../../../assets/SVGs/brands/customSVGs';
 
@@ -118,7 +118,7 @@ export default function CampaignsPlaceholder () {
     (n) => n.href === location.pathname
   );
 
-  // Tab/table rendering removed from this page. Use /brand/campaigns/allCampaigns for listing.
+  
 
   return (
     <div className="bg-[#f8f8f8]">

@@ -132,8 +132,8 @@ export async function startCampaignFunding({
   if (paymentTab && !paymentTab.closed) {
     paymentTab.location.href = walletUrl;
   } else {
-    // Popup blocked: fall back to this tab. The server still activates the
-    // campaign through the webhook, so nothing is lost.
+    
+    
     window.location.href = walletUrl;
     return "redirected";
   }

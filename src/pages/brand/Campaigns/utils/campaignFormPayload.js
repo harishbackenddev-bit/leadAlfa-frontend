@@ -101,9 +101,9 @@ export function buildCampaignFormData({ formData, productImage, moodboardFiles }
     fd.append(key, JSON.stringify(value));
   };
 
-  // Optional fields: send "" / [] too, otherwise clearing a field (or removing
-  // every add-on) in the edit form is silently ignored by PATCH. The backend
-  // turns "" into null for these.
+  
+  
+  
   const appendClearable = (key, value) => {
     fd.append(key, value === undefined || value === null ? "" : value);
   };
@@ -135,7 +135,7 @@ export function buildCampaignFormData({ formData, productImage, moodboardFiles }
   appendArray("location", payload.location);
   appendArray("ageRange", payload.ageRange);
   appendArray("gender", payload.gender);
-  // Always send add-ons ("[]" when none) so removing them actually saves.
+  
   fd.append("addOns", JSON.stringify(Array.isArray(payload.addOns) ? payload.addOns : []));
 
   if (payload.creativeDirection) {

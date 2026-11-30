@@ -53,7 +53,7 @@ export default function Messages() {
     selectedMessageIdRef.current = selectedMessageId;
   }, [selectedMessageId]);
 
-  // Fetch chat rooms on mount
+  
   useEffect(() => {
     const fetchRooms = async () => {
       try {
@@ -61,13 +61,13 @@ export default function Messages() {
         const response = await getChatRooms();
         const rooms = response?.rooms || response || [];
 
-        // Map to sidebar format — show the OTHER participant depending on current user's role
+        
 
         const mappedRooms = rooms.map((room) => {
           const brand = room.brand || room.brandDetails || null;
           const creator = room.creator || room.creatorDetails || null;
 
-          // Try multiple possible fields for the "other" participant
+          
           const otherCandidates =
             userRole === "brand"
               ? [
@@ -117,7 +117,7 @@ export default function Messages() {
 
         setChatRooms(mappedRooms);
 
-        // If navigated with a specific room to open, select it
+        
         const openRoomId = location?.state?.openRoomId;
         if (openRoomId) {
           setSelectedMessageId(openRoomId);
@@ -125,7 +125,7 @@ export default function Messages() {
           return;
         }
 
-        // Auto-select first room on large screens
+        
         if (
           window.matchMedia("(min-width: 1024px)").matches &&
           mappedRooms.length > 0
@@ -142,7 +142,7 @@ export default function Messages() {
     fetchRooms();
   }, []);
 
-  // Fetch messages when a room is selected
+  
   useEffect(() => {
     if (!selectedMessageId) return;
 
@@ -156,7 +156,7 @@ export default function Messages() {
           messages.map((msg) => mapChatMessage(msg, currentUser.id))
         );
 
-        // Mark room as read
+        
         markChatAsRead(selectedMessageId).catch(() => {});
         setChatRooms((prev) =>
           prev.map((room) =>
@@ -178,7 +178,7 @@ export default function Messages() {
     fetchMessages();
   }, [selectedMessageId]);
 
-  // Listen for new chat messages only (reminders go to the notification panel).
+  
   useEffect(() => {
     const cleanup = onNewMessage((newMsg) => {
       const mappedMsg = mapChatMessage(newMsg, currentUser.id);
@@ -229,7 +229,7 @@ export default function Messages() {
 
   const handleSelectMessage = (messageId) => {
     setSelectedMessageId(messageId);
-    setShowChat(true); // Show chat on mobile when message selected
+    setShowChat(true); 
   };
 
   const handleBackToSidebar = () => {
@@ -244,7 +244,7 @@ export default function Messages() {
       let newMessage;
       let mediaIds = [];
 
-      // Handle file uploads first if present
+      
       if (messageOrObj instanceof File || Array.isArray(messageOrObj)) {
         const formData = new FormData();
         const files = Array.isArray(messageOrObj)
@@ -255,11 +255,11 @@ export default function Messages() {
           formData.append("files", file);
         });
 
-        // Upload media and get IDs
+        
         const uploadedMedia = await uploadChatMedia(formData);
         mediaIds = uploadedMedia.map((m) => m.id);
 
-        // Create preview message for UI (use temp id)
+        
         if (Array.isArray(messageOrObj)) {
           const filesPreviews = messageOrObj.map((file) => {
             const fileType = file.type.startsWith("image/")
@@ -314,7 +314,7 @@ export default function Messages() {
                   : serverMsg.media?.[0]?.type,
             };
             setChatMessages((prev) => {
-              // remove any existing message with server id or the temp id, then append mappedAck
+              
               const cleaned = prev.filter(
                 (m) =>
                   String(m.id) !== String(mappedAck.id) &&
@@ -379,7 +379,7 @@ export default function Messages() {
           }
         }
       }
-      // Handle text message or message with file info already formatted
+      
       else if (typeof messageOrObj === "object" && messageOrObj.text) {
         const tempId = `temp_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
         newMessage = {
@@ -424,7 +424,7 @@ export default function Messages() {
           });
         }
       }
-      // Handle plain text string
+      
       else if (typeof messageOrObj === "string") {
         const tempId = `temp_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
         newMessage = {

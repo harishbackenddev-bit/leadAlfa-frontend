@@ -79,10 +79,10 @@ export default function CampaignDetailsView() {
     );
   }
 
-  // const breadcrumbs = [
-  //   { label: "Explore Collaborations", path: "/creator/explore-campaigns" },
-  //   { label: "View Collaboration", path: null },
-  // ];
+  
+  
+  
+  
 
   const bannerUrl =
     campaign?.media?.coverImage?.url ||

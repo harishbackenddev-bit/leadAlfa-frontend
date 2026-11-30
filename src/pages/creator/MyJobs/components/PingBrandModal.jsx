@@ -43,7 +43,7 @@ export default function PingBrandModal({ job, jobPublicId, onClose, onSend }) {
       if (result?.nextReminderAvailableAt) {
         storeNextReminderAt(resolvedId, result.nextReminderAvailableAt);
       } else {
-        // Fallback: lock for 24h from now if API omits the field.
+        
         storeNextReminderAt(
           resolvedId,
           new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()

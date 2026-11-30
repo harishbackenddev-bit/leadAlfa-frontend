@@ -170,7 +170,7 @@ function ApplicantRow({ application, onView, actionLabel = "View Proposal" }) {
 
 export default function PendingCreators({ campaignId }) {
   const [selectedCreator, setSelectedCreator] = useState(null);
-  // null | "accept" | "reject" — controls the confirmation dialog
+  
   const [confirmAction, setConfirmAction] = useState(null);
   const navigate = useNavigate();
   const { showNotification } = useNotification();

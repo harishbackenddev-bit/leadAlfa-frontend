@@ -20,12 +20,12 @@ export default function ChatArea({
   const messagesEndRef = useRef(null);
   const messagesContainerRef = useRef(null);
 
-  // Function to scroll to bottom
+  
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
-  // Auto-scroll when messages change or component mounts
+  
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
@@ -35,10 +35,10 @@ export default function ChatArea({
     if (newMessage.trim()) {
       onSendMessage(newMessage);
       setNewMessage("");
-      // Scroll to bottom after sending text message
+      
       setTimeout(scrollToBottom, 100);
     }
-    // If there are selected images/videos, send them as a grouped media message
+    
     if (selectedImages.length > 0) {
       const msg = {
         id: Date.now() + Math.random(),
@@ -58,7 +58,7 @@ export default function ChatArea({
       };
       onSendMessage(msg);
       setSelectedImages([]);
-      // Scroll to bottom after sending media
+      
       setTimeout(scrollToBottom, 100);
     }
   };
@@ -67,7 +67,7 @@ export default function ChatArea({
     setSelectedImages((prev) => prev.filter((img) => img.id !== imageId));
   };
 
-  // Close media menu on outside click
+  
   useEffect(() => {
     function handleClickOutside(e) {
       if (menuRef.current && !menuRef.current.contains(e.target)) {
@@ -87,7 +87,7 @@ export default function ChatArea({
         const dataUrl = reader.result;
         const imagePreview = {
           id: Date.now() + Math.random(),
-          // keep raw File for upload and preview dataUrl for display
+          
           file,
           preview: dataUrl,
           fileName: file.name,
@@ -99,7 +99,7 @@ export default function ChatArea({
       reader.readAsDataURL(file);
     });
     setMediaMenuOpen(false);
-    // reset input so same file can be picked again
+    
     e.target.value = null;
   };
 
@@ -118,7 +118,7 @@ export default function ChatArea({
           mimeType: file.type,
           fileType: "video",
         };
-        // Add to selectedImages so videos can be grouped with images before sending
+        
         setSelectedImages((prev) => [...prev, videoPreview]);
       };
       reader.readAsDataURL(file);
@@ -213,7 +213,7 @@ export default function ChatArea({
       >
         {messages.map((message, idx) => {
           const next = messages[idx + 1];
-          // Show time only if next message is different time or different sender
+          
           const showTime =
             !next || next.time !== message.time || next.isOwn !== message.isOwn;
           return (

@@ -85,7 +85,7 @@ export default function OngoingJobs({
         note: "Brand was last active 10 days ago",
       },
     ],
-    // Ongoing job specific data
+    
     coverLetter:
       "The brand is actively seeking talented creators who have the ability to produce captivating and high-quality unboxing videos that not only showcase the product in an appealing and authentic manner but also highlight its key features, packaging, and overall user experience. These videos should be visually engaging and emotionally compelling, capturing the audience's attention from the very beginning while effectively communicating the value and uniqueness of the product. The goal is to create content that feels genuine and trustworthy, helping potential customers connect with the brand on a deeper level and making the unboxing process an exciting and shareable moment. Creators are expected to bring their own creative flair and storytelling skills to ensure the videos resonate with the target audience and align with the brand's tone, aesthetics, and overall marketing objectives.",
     content: [
@@ -122,13 +122,13 @@ export default function OngoingJobs({
   };
 
   const handleAccept = () => {
-    // Navigate to the proposal submission (apply) page for this invitation
+    
     navigate(`/creator/invitations/apply/${id}`);
   };
 
   const handleReject = () => {
     console.log("Rejected offer:", id);
-    // TODO: Implement reject logic
+    
   };
 
   return (

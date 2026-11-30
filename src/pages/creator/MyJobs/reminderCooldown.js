@@ -22,7 +22,7 @@ export function storeNextReminderAt(jobPublicId, nextAt) {
   try {
     localStorage.setItem(storageKey(jobPublicId), new Date(nextAt).toISOString());
   } catch {
-    // ignore quota / private mode
+    
   }
 }
 

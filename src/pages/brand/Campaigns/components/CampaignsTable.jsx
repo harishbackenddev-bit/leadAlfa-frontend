@@ -6,7 +6,7 @@ import {
 } from "../../../../assets/SVGs/brands/customSVGs";
 import { formatCampaignCompensation } from "../../../../components/campaign/campaignViewUtils";
 
-// Table Empty Placeholder Component
+
 const TablePlaceholder = ({
   title = "No Campaigns Found",
   description = "There are no campaigns to display at the moment.",
@@ -127,12 +127,12 @@ const CampaignsTable = ({
   campaigns = [],
   onRowClick,
   itemsPerPage = 9,
-  controlledPage, // optional controlled page
-  onPageChange, // optional controlled change handler
-  totalCount, // optional total count for controlled pagination
-  emptyPlaceholder, // optional custom placeholder props
-  onRowHover, // optional: (campaignId) => void, used to prefetch campaign detail
-  onRowLeave, // optional: (campaignId) => void, to cancel prefetch
+  controlledPage, 
+  onPageChange, 
+  totalCount, 
+  emptyPlaceholder, 
+  onRowHover, 
+  onRowLeave, 
   onAction,
   loading = false,
   /** When true, table sits inside a parent card (no extra border/radius). */
@@ -154,7 +154,7 @@ const CampaignsTable = ({
   const endIndex = startIndex + itemsPerPage;
 
   const visible = useMemo(() => {
-    // If totalCount provided, assume `campaigns` is the current page slice
+    
     if (totalCount) return campaigns;
     return campaigns.slice(startIndex, endIndex);
   }, [campaigns, startIndex, endIndex, totalCount]);
@@ -163,7 +163,7 @@ const CampaignsTable = ({
     ? "w-full min-w-0 overflow-hidden"
     : "w-full min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white";
 
-  // Show placeholder if no campaigns
+  
   if (!loading && (total === 0 || visible.length === 0)) {
     return (
       <div className={shellClass}>

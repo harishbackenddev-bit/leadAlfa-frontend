@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { Button } from "../../../../components/ui/button";
 
-const LANDSCAPE_MAX_WIDTH = 896; // max-w-4xl
+const LANDSCAPE_MAX_WIDTH = 896; 
 const PORTRAIT_MAX_WIDTH = 420;
 
 function getModalWidth(videoWidth, videoHeight) {

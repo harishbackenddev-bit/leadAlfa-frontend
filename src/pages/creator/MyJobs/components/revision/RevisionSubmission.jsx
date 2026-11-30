@@ -248,7 +248,7 @@ export default function RevisionSubmission({ submission }) {
     ? submission.attempts
     : null;
 
-  // Legacy flat shape fallback.
+  
   const legacyFiles = submission.files || [];
   const hasLegacy =
     !attempts && (legacyFiles.length > 0 || submission.noteToBrand);

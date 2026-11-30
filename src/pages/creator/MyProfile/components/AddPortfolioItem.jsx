@@ -16,7 +16,7 @@ export default function AddPortfolioItem({
     setFiles([]);
   }, [initialType, isOpen]);
 
-  // lock body scroll while modal is open
+  
   useEffect(() => {
     if (!isOpen) return;
     const prev = document.body.style.overflow;
@@ -39,7 +39,7 @@ export default function AddPortfolioItem({
 
   const handleUpload = () => {
     console.log("Uploading", { type, title, files });
-    // TODO: wire API upload
+    
     onClose();
   };
 

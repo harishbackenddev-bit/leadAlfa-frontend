@@ -98,7 +98,7 @@ export default function CreatorPayoutSettings() {
       setSuccess("Payout details submitted! Verification pending.");
       setStatusData(data);
 
-      // Refetch
+      
       const statusRes = await getTradeSafeStatus();
       const statusData = statusRes?.data || statusRes;
       setStatusData(statusData);

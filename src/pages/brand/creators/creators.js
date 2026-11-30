@@ -1,4 +1,4 @@
-// Mock data for creators
+
 export const creatorsData = [
   {
     id: 1,

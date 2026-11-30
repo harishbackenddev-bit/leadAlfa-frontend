@@ -108,7 +108,7 @@ export default function MyEarnings() {
     }
   }, []);
 
-  // Initial load
+  
   useEffect(() => {
     fetchBalance();
     fetchTransactions(1);
