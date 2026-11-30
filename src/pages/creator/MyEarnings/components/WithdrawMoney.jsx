@@ -1,10 +1,19 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { zar } from "./earnings";
+import axiosInstance from "../../../../services/api/axiosInstance";
 
 const MIN_WITHDRAWAL = 10;
 const QUICK_AMOUNTS = [100, 500, 1000];
-const STRIPE_FEE_PERCENT = 0.029;
-const STRIPE_FEE_FIXED = 0.3;
+
+/**
+ * Withdraw to the bank account the creator registered with TradeSafe.
+ * (Previously this modal asked for Stripe / bank details that were never used
+ * and showed "success" WITHOUT calling the API, so nothing was withdrawn.)
+ */
+async function requestWithdrawal(amount) {
+  const res = await axiosInstance.post("/tradesafe-payment/creator/withdraw", { amount });
+  return res?.data?.data ?? res?.data;
+}
 
 export default function WithdrawMoney({
   isOpen,
@@ -14,33 +23,17 @@ export default function WithdrawMoney({
 }) {
   const [step, setStep] = useState("amount");
   const [withdrawAmount, setWithdrawAmount] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState("");
-  const [stripeEmail, setStripeEmail] = useState("");
-  const [bankDetails, setBankDetails] = useState({
-    accountHolder: "",
-    accountNumber: "",
-    routingNumber: "",
-    bankName: "",
-  });
   const [error, setError] = useState("");
-
+  const [result, setResult] = useState(null);
 
   useEffect(() => {
     if (!isOpen) {
       setStep("amount");
       setWithdrawAmount("");
-      setPaymentMethod("");
-      setStripeEmail("");
-      setBankDetails({
-        accountHolder: "",
-        accountNumber: "",
-        routingNumber: "",
-        bankName: "",
-      });
       setError("");
+      setResult(null);
     }
   }, [isOpen]);
-
 
   useEffect(() => {
     document.body.style.overflow = isOpen ? "hidden" : "";
@@ -49,125 +42,75 @@ export default function WithdrawMoney({
     };
   }, [isOpen]);
 
-  const amount = useMemo(() => parseFloat(withdrawAmount) || 0, [withdrawAmount]);
-
-  const stripeFee = useMemo(
-    () => (paymentMethod === "stripe" ? amount * STRIPE_FEE_PERCENT + STRIPE_FEE_FIXED : 0),
-    [paymentMethod, amount]
-  );
-
-  const youReceive = useMemo(
-    () => (paymentMethod === "bank" ? amount : Math.max(amount - stripeFee, 0)),
-    [paymentMethod, amount, stripeFee]
-  );
+  const amount = useMemo(() => {
+    const n = parseFloat(withdrawAmount);
+    return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0;
+  }, [withdrawAmount]);
 
   const isAmountValid = useMemo(
-    () => !isNaN(amount) && amount >= MIN_WITHDRAWAL && amount <= totalAmount,
+    () => amount >= MIN_WITHDRAWAL && amount <= totalAmount,
     [amount, totalAmount]
   );
 
-
   const handleQuickSelect = (value) => {
     setError("");
-    if (value === "all") {
-      setWithdrawAmount(totalAmount.toFixed(2));
-    } else {
-      setWithdrawAmount(value.toString());
-    }
+    setWithdrawAmount(value === "all" ? totalAmount.toFixed(2) : value.toString());
   };
 
   const handleContinue = () => {
     if (!isAmountValid) {
-      setError(`Please enter a valid amount (min ${zar(MIN_WITHDRAWAL)})`);
+      setError(
+        amount > totalAmount
+          ? "Amount is more than your available balance"
+          : `Please enter a valid amount (min ${zar(MIN_WITHDRAWAL)})`
+      );
       return;
     }
     setError("");
-    setStep("payment");
-  };
-
-  const handleBack = () => {
-    setStep("amount");
-    setPaymentMethod("");
-    setError("");
+    setStep("confirm");
   };
 
   const handleWithdrawNow = async () => {
-    if (!paymentMethod) {
-      setError("Please select a payment method");
-      return;
-    }
-
-    if (paymentMethod === "stripe" && !stripeEmail) {
-      setError("Please enter your Stripe email");
-      return;
-    }
-
-    if (paymentMethod === "bank") {
-      if (
-        !bankDetails.accountHolder ||
-        !bankDetails.accountNumber ||
-        !bankDetails.routingNumber ||
-        !bankDetails.bankName
-      ) {
-        setError("Please fill all bank details");
-        return;
-      }
-    }
-
+    if (step === "loading") return; // double-click guard
     setError("");
     setStep("loading");
-
     try {
-   
-      if (typeof onWithdraw === "function") {
-        await onWithdraw({
-          amount,
-          paymentMethod,
-          stripeEmail: paymentMethod === "stripe" ? stripeEmail : null,
-          bankDetails: paymentMethod === "bank" ? bankDetails : null,
-          youReceive,
-          stripeFee,
-        });
-      } else {
-
-        await new Promise((resolve) => setTimeout(resolve, 1500));
-      }
+      const data = await requestWithdrawal(amount);
+      setResult(data);
       setStep("success");
+      if (typeof onWithdraw === "function") await onWithdraw(data);
     } catch (err) {
       console.error("Withdrawal error:", err);
-      setError(err?.message || "Withdrawal failed. Please try again.");
-      setStep("payment");
+      setError(
+        err?.response?.data?.error ||
+          err?.response?.data?.message ||
+          err?.message ||
+          "Withdrawal failed. Please try again."
+      );
+      setStep("confirm");
     }
-  };
-
-  const handleDone = () => {
-    onClose();
   };
 
   if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <div className="absolute inset-0 bg-black opacity-50" onClick={onClose} />
+      <div className="absolute inset-0 bg-black opacity-50" onClick={step === "loading" ? undefined : onClose} />
 
       <div className="relative bg-white rounded-xl shadow-lg w-full max-w-md mx-4 p-6 z-10 max-h-[90vh] overflow-y-auto">
-        {/* ---------- STEP: AMOUNT ---------- */}
         {step === "amount" && (
           <>
             <Header title="Withdraw Money" onClose={onClose} />
-
             <BalanceCard totalAmount={totalAmount} />
 
             <div className="mb-2">
-              <label className="block text-sm font-medium text-[#101727] mb-2">
-                Withdrawal Amount
-              </label>
+              <label className="block text-sm font-medium text-[#101727] mb-2">Withdrawal Amount</label>
               <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#606977]">
-                  R
-                </span>
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#606977]">R</span>
                 <input
                   type="number"
+                  min="0"
+                  step="0.01"
                   value={withdrawAmount}
                   onChange={(e) => {
                     setWithdrawAmount(e.target.value);
@@ -179,15 +122,9 @@ export default function WithdrawMoney({
               </div>
             </div>
 
-            <p className="text-sm text-[#606977] mb-4">
-              Minimum withdrawal: {zar(MIN_WITHDRAWAL)}
-            </p>
+            <p className="text-sm text-[#606977] mb-4">Minimum withdrawal: {zar(MIN_WITHDRAWAL)}</p>
 
-            <QuickSelect
-              amounts={QUICK_AMOUNTS}
-              totalAmount={totalAmount}
-              onSelect={handleQuickSelect}
-            />
+            <QuickSelect amounts={QUICK_AMOUNTS} totalAmount={totalAmount} onSelect={handleQuickSelect} />
 
             {error && <ErrorBox message={error} />}
 
@@ -201,62 +138,28 @@ export default function WithdrawMoney({
           </>
         )}
 
-        {/* ---------- STEP: PAYMENT ---------- */}
-        {step === "payment" && (
+        {step === "confirm" && (
           <>
-            <Header title="Payment Method" onClose={onClose} />
-
-            <SummaryCard
-              amount={amount}
-              stripeFee={stripeFee}
-              youReceive={youReceive}
-            />
-
-            <p className="text-sm font-medium text-[#101727] mb-3">
-              Select Payment Method
+            <Header title="Confirm Withdrawal" onClose={onClose} />
+            <div className="bg-[#f8fafc] rounded-lg p-4 mb-6">
+              <div className="flex justify-between mb-2">
+                <span className="text-sm text-[#606977]">Withdrawal amount</span>
+                <span className="text-lg text-[#101727]">{zar(amount)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-sm text-[#606977]">Paid to</span>
+                <span className="text-sm font-medium text-[#101727]">Your TradeSafe bank account</span>
+              </div>
+            </div>
+            <p className="text-sm text-[#606977] mb-4">
+              Funds are sent to the bank account you registered with TradeSafe. Any bank processing time applies.
             </p>
-
-            <PaymentOption
-              id="stripe"
-              icon={<StripeIcon />}
-              iconBg="bg-[#635BFF]"
-              title="Stripe"
-              subtitle={`Instant transfer • 2.9% + ${zar(STRIPE_FEE_FIXED)}`}
-              selected={paymentMethod === "stripe"}
-              onSelect={() => setPaymentMethod("stripe")}
-            >
-              <label className="block text-sm font-medium text-[#101727] mb-2">
-                Email Address for Stripe
-              </label>
-              <input
-                type="email"
-                value={stripeEmail}
-                onChange={(e) => setStripeEmail(e.target.value)}
-                placeholder="your@email.com"
-                className="w-full px-4 py-3 border border-[#e2e8f0] rounded-lg text-[#101727] focus:outline-none focus:border-[#0c7bb3]"
-              />
-              <p className="text-sm text-[#606977] mt-2">
-                Funds will be sent to your Stripe Connect account
-              </p>
-            </PaymentOption>
-
-            <PaymentOption
-              id="bank"
-              icon={<BankIcon />}
-              iconBg="bg-[#10B981]"
-              title="Bank Transfer"
-              subtitle="2-3 business days • No fees"
-              selected={paymentMethod === "bank"}
-              onSelect={() => setPaymentMethod("bank")}
-            >
-              <BankFields bankDetails={bankDetails} setBankDetails={setBankDetails} />
-            </PaymentOption>
 
             {error && <ErrorBox message={error} />}
 
             <div className="flex gap-3">
               <button
-                onClick={handleBack}
+                onClick={() => { setStep("amount"); setError(""); }}
                 className="flex-1 py-3 bg-[#f8fafc] text-[#101727] font-medium rounded-full hover:bg-[#eaf6fb] transition-colors"
               >
                 Back
@@ -271,7 +174,6 @@ export default function WithdrawMoney({
           </>
         )}
 
-        {/* ---------- STEP: LOADING ---------- */}
         {step === "loading" && (
           <div className="py-12 text-center">
             <div className="w-16 h-16 border-4 border-[#e2e8f0] border-t-[#1E60DB] rounded-full animate-spin mx-auto mb-6"></div>
@@ -279,31 +181,23 @@ export default function WithdrawMoney({
           </div>
         )}
 
-        {/* ---------- STEP: SUCCESS ---------- */}
         {step === "success" && (
           <>
-            <Header title="Success" onClose={onClose} />
-
+            <Header title="Withdrawal submitted" onClose={onClose} />
             <div className="text-center py-6">
               <div className="w-16 h-16 bg-[#22C55E] rounded-full flex items-center justify-center mx-auto mb-4">
                 <CheckIcon />
               </div>
-              <h4 className="text-xl font-bold text-[#101727] mb-2">
-                Withdrawal Successful!
-              </h4>
-              <p className="text-sm text-[#606977] mb-6">
-                Your withdrawal of {zar(amount)} has been processed successfully.
+              <h4 className="text-xl font-bold text-[#101727] mb-2">Request submitted</h4>
+              <p className="text-sm text-[#606977] mb-2">
+                Your withdrawal of {zar(result?.amount ?? amount)} was sent to TradeSafe.
               </p>
+              {result?.reference ? (
+                <p className="text-xs text-[#94a3b8] mb-4">Reference: {result.reference}</p>
+              ) : null}
             </div>
-
-            <SuccessSummary
-              amount={amount}
-              paymentMethod={paymentMethod}
-              youReceive={youReceive}
-            />
-
             <button
-              onClick={handleDone}
+              onClick={onClose}
               className="w-full py-3 main-btn text-white font-medium rounded-full transition-colors"
             >
               Done
@@ -314,8 +208,6 @@ export default function WithdrawMoney({
     </div>
   );
 }
-
-
 
 function Header({ title, onClose }) {
   return (
@@ -370,149 +262,9 @@ function QuickSelect({ amounts, totalAmount, onSelect }) {
   );
 }
 
-function SummaryCard({ amount, stripeFee, youReceive }) {
-  return (
-    <div className="bg-[#f8fafc] rounded-lg p-4 mb-6">
-      <div className="flex justify-between mb-2">
-        <span className="text-sm text-[#606977]">Withdrawal Amount</span>
-        <span className="text-lg text-[#101727]">{zar(amount)}</span>
-      </div>
-      <div className="flex justify-between mb-2">
-        <span className="text-sm text-[#606977]">Processing Fee</span>
-        <span className="text-sm text-[#606977]">{zar(stripeFee)}</span>
-      </div>
-      <div className="flex justify-between pt-2 border-t border-[#e2e8f0]">
-        <span className="text-sm font-medium text-[#101727]">
-          You'll Receive
-        </span>
-        <span className="text-lg text-[#101727]">{zar(youReceive)}</span>
-      </div>
-    </div>
-  );
-}
 
-function PaymentOption({ icon, iconBg, title, subtitle, selected, onSelect, children }) {
-  return (
-    <div
-      onClick={onSelect}
-      className={`border rounded-lg p-4 mb-3 cursor-pointer transition-colors ${
-        selected ? "border-[#1E60DB] border-2" : "border-[#e2e8f0]"
-      }`}
-    >
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className={`w-10 h-10 ${iconBg} rounded-lg flex items-center justify-center`}>
-            {icon}
-          </div>
-          <div>
-            <p className="font-medium text-[#101727]">{title}</p>
-            <p className="text-sm text-[#606977]">{subtitle}</p>
-          </div>
-        </div>
-        <div
-          className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-            selected ? "border-[#1E60DB] bg-[#1E60DB]" : "border-[#e2e8f0]"
-          }`}
-        >
-          {selected && <CheckIcon small />}
-        </div>
-      </div>
 
-      {selected && children && (
-        <div className="mt-4 pt-4 border-t border-[#e2e8f0]">{children}</div>
-      )}
-    </div>
-  );
-}
 
-function BankFields({ bankDetails, setBankDetails }) {
-  const update = (key, value) =>
-    setBankDetails((prev) => ({ ...prev, [key]: value }));
-
-  return (
-    <div className="space-y-4">
-      <div>
-        <label className="block text-sm font-medium text-[#101727] mb-2">
-          Account Holder Name
-        </label>
-        <input
-          type="text"
-          value={bankDetails.accountHolder}
-          onChange={(e) => update("accountHolder", e.target.value)}
-          placeholder="John Doe"
-          className="w-full px-4 py-3 border border-[#e2e8f0] rounded-lg text-[#101727] focus:outline-none focus:border-[#0c7bb3]"
-        />
-      </div>
-      <div>
-        <label className="block text-sm font-medium text-[#101727] mb-2">
-          Account Number
-        </label>
-        <input
-          type="text"
-          value={bankDetails.accountNumber}
-          onChange={(e) => update("accountNumber", e.target.value)}
-          placeholder="1234567890"
-          className="w-full px-4 py-3 border border-[#e2e8f0] rounded-lg text-[#101727] focus:outline-none focus:border-[#0c7bb3]"
-        />
-      </div>
-      <div>
-        <label className="block text-sm font-medium text-[#101727] mb-2">
-          Routing Number
-        </label>
-        <input
-          type="text"
-          value={bankDetails.routingNumber}
-          onChange={(e) => update("routingNumber", e.target.value)}
-          placeholder="123456789"
-          className="w-full px-4 py-3 border border-[#e2e8f0] rounded-lg text-[#101727] focus:outline-none focus:border-[#0c7bb3]"
-        />
-      </div>
-      <div>
-        <label className="block text-sm font-medium text-[#101727] mb-2">
-          Bank Name
-        </label>
-        <input
-          type="text"
-          value={bankDetails.bankName}
-          onChange={(e) => update("bankName", e.target.value)}
-          placeholder="Chase Bank"
-          className="w-full px-4 py-3 border border-[#e2e8f0] rounded-lg text-[#101727] focus:outline-none focus:border-[#0c7bb3]"
-        />
-      </div>
-    </div>
-  );
-}
-
-function SuccessSummary({ amount, paymentMethod, youReceive }) {
-  return (
-    <div className="bg-[#f8fafc] rounded-lg p-4 mb-6">
-      <div className="flex justify-between mb-2">
-        <span className="text-sm text-[#606977]">Amount</span>
-        <span className="text-sm font-medium text-[#101727]">
-          {zar(amount)}
-        </span>
-      </div>
-      <div className="flex justify-between mb-2">
-        <span className="text-sm text-[#606977]">Method</span>
-        <span className="text-sm font-medium text-[#101727]">
-          {paymentMethod === "stripe" ? "Stripe" : "Bank Transfer"}
-        </span>
-      </div>
-      <div className="flex justify-between mb-2">
-        <span className="text-sm text-[#606977]">You'll Receive</span>
-        <span className="text-sm font-medium text-[#101727]">
-          {zar(youReceive)}
-        </span>
-      </div>
-      <div className="flex justify-between">
-        <span className="text-sm text-[#606977]">Processing Time</span>
-        <span className="text-sm font-medium text-[#101727]">
-          {paymentMethod === "stripe" ? "Instant" : "2-3 business days"}
-        </span>
-      </div>
-    </div>
-  );
-}
 
 function ErrorBox({ message }) {
   return (
@@ -542,14 +294,6 @@ function CheckIcon({ small = false }) {
   );
 }
 
-function StripeIcon() {
-  return (
-    <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
-      <rect x="3" y="6" width="18" height="12" rx="2" />
-      <path d="M7 12h4M13 12h4" stroke="white" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
 
 function BankIcon() {
   return (

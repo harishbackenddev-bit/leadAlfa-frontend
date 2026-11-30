@@ -235,7 +235,10 @@ export function mapJobToCard(job) {
     brand?.logo?.url ||
     null;
 
-  const payment = formatCurrency(job?.agreedBudget) || "—";
+  const payment =
+    formatCurrency(job?.agreedBudget) ||
+    formatCurrency(getCampaignCreatorVisibleBudget(campaign)) ||
+    "—";
 
   const jobPublicId =
     [job?.publicId, job?.jobPublicId, campaign?.jobPublicId].find((v) =>

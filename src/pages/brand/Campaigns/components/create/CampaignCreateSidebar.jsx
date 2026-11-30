@@ -64,8 +64,13 @@ export default function CampaignCreateSidebar({
       : null;
 
 
+  // Use the server quote as the single source of truth: TradeSafe only accepts
+  // whole rand, so the payable total is rounded up and shown with a rounding line.
+  const roundingAmount = Number(fundingQuote?.roundingAmount || 0);
   const finalTotal =
-    showAmounts && invoice.totalDue != null
+    showAmounts && fundingQuote?.totalAmountDue != null
+      ? Number(fundingQuote.totalAmountDue)
+      : showAmounts && invoice.totalDue != null
       ? invoice.totalDue + (fundingQuote?.tradesafeFeeInclVat || 0)
       : invoice.totalDue;
 
@@ -142,6 +147,9 @@ export default function CampaignCreateSidebar({
               value={formatAmountOrDash(fundingQuote.tradesafeFeeInclVat)}
               highlight
             />
+            {roundingAmount > 0 ? (
+              <SummaryRow label="Rounding (to whole rand)" value={formatAmountOrDash(roundingAmount)} />
+            ) : null}
             <p className="pt-1 text-[10px] leading-relaxed text-[#64748B]">
               {(fundingQuote.tradesafeRateExVat * 100).toFixed(2)}% ex VAT — Official TradeSafe rate.
             </p>

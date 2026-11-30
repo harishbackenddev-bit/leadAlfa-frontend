@@ -23,6 +23,8 @@ const STATUS = {
   CREATED: { label: "Awaiting funding", tone: "purple" },
   FUNDED: { label: "In escrow", tone: "amber" },
   PAYOUT_TRIGGERED: { label: "Released", tone: "green" },
+  RELEASED: { label: "Released", tone: "green" },
+  RELEASE_FAILED: { label: "Release failed – retrying", tone: "red" },
   COMPLETED: { label: "Paid out", tone: "blue" },
   CANCELLED: { label: "Cancelled", tone: "red" },
 };
@@ -50,6 +52,7 @@ export default function MyEarnings() {
 
   const [allTransactions, setAllTransactions] = useState([]);
   const [available, setAvailable] = useState(0);
+  const [ledger, setLedger] = useState({ totalWithdrawn: 0, unreconciledAmount: 0 });
 
   const [balanceLoading, setBalanceLoading] = useState(true);
   const [transactionsLoading, setTransactionsLoading] = useState(true);
@@ -70,6 +73,10 @@ export default function MyEarnings() {
       const res = await getCreatorBalance();
       const data = res?.data || res;
       setAvailable(Number(data?.balance ?? data?.amount ?? 0));
+      setLedger({
+        totalWithdrawn: Number(data?.totalWithdrawn ?? 0),
+        unreconciledAmount: Number(data?.unreconciledAmount ?? 0),
+      });
     } catch (err) {
       console.error("Balance fetch error:", err);
       setBalanceError(true);
@@ -109,7 +116,7 @@ export default function MyEarnings() {
 
 
   const all = allTransactions.map(toRow);
-  const earned = sumWhere(all, ["PAYOUT_TRIGGERED", "COMPLETED"]);
+  const earned = sumWhere(all, ["PAYOUT_TRIGGERED", "RELEASED", "COMPLETED"]);
   const escrow = sumWhere(all, ["FUNDED"]);
   const cancelled = sumWhere(all, ["CANCELLED"]);
 
@@ -124,7 +131,10 @@ export default function MyEarnings() {
     {
       label: "Available balance",
       value: available,
-      note: "Ready to withdraw",
+      note:
+        ledger.totalWithdrawn > 0
+          ? `Ready to withdraw · ${zar(ledger.totalWithdrawn)} already withdrawn`
+          : "Ready to withdraw",
       Icon: CircleCheck,
       tint: "bg-[#eaf7f0] text-[#16794a]",
     },
@@ -263,6 +273,15 @@ export default function MyEarnings() {
                 );
               })}
             </div>
+
+            {Math.abs(ledger.unreconciledAmount) >= 0.01 ? (
+              <div className="rounded-xl border border-[#fde68a] bg-[#fffbeb] px-4 py-3 text-sm text-[#92400e]">
+                {ledger.unreconciledAmount > 0
+                  ? `${zar(ledger.unreconciledAmount)} of your earnings is not showing in your wallet balance. `
+                  : `Your wallet holds ${zar(Math.abs(ledger.unreconciledAmount))} more than your recorded earnings. `}
+                Please contact support and quote this amount so we can reconcile it.
+              </div>
+            ) : null}
 
             <div className="bg-white border border-[#e2e8f0] rounded-xl overflow-hidden">
               <div className="flex flex-col gap-4 p-4 sm:p-6 border-b border-[#e2e8f0] lg:flex-row lg:items-center lg:justify-between">

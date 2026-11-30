@@ -111,8 +111,13 @@ export default function StepReviewPublish({
   };
 
 
+  // Use the server quote as the single source of truth: TradeSafe only accepts
+  // whole rand, so the payable total is rounded up and shown with a rounding line.
+  const roundingAmount = Number(fundingQuote?.roundingAmount || 0);
   const finalTotal =
-    showAmounts && invoice.totalDue != null
+    showAmounts && fundingQuote?.totalAmountDue != null
+      ? Number(fundingQuote.totalAmountDue)
+      : showAmounts && invoice.totalDue != null
       ? invoice.totalDue + (fundingQuote?.tradesafeFeeInclVat || 0)
       : invoice.totalDue;
 
@@ -301,6 +306,12 @@ export default function StepReviewPublish({
                     {formatAmountOrDash(fundingQuote.tradesafeFeeInclVat)}
                   </span>
                 </div>
+                {roundingAmount > 0 ? (
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">Rounding (to whole rand)</span>
+                    <span className="font-medium">{formatAmountOrDash(roundingAmount)}</span>
+                  </div>
+                ) : null}
                 <div className="flex justify-between border-t border-gray-200 pt-2 text-base">
                   <span className="font-bold text-gray-900">Total Amount Due</span>
                   <span className="font-bold text-[#0C7BB3]">
