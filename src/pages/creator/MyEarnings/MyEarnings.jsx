@@ -274,14 +274,7 @@ export default function MyEarnings() {
               })}
             </div>
 
-            {Math.abs(ledger.unreconciledAmount) >= 0.01 ? (
-              <div className="rounded-xl border border-[#fde68a] bg-[#fffbeb] px-4 py-3 text-sm text-[#92400e]">
-                {ledger.unreconciledAmount > 0
-                  ? `${zar(ledger.unreconciledAmount)} of your earnings is not showing in your wallet balance. `
-                  : `Your wallet holds ${zar(Math.abs(ledger.unreconciledAmount))} more than your recorded earnings. `}
-                Please contact support and quote this amount so we can reconcile it.
-              </div>
-            ) : null}
+
 
             <div className="bg-white border border-[#e2e8f0] rounded-xl overflow-hidden">
               <div className="flex flex-col gap-4 p-4 sm:p-6 border-b border-[#e2e8f0] lg:flex-row lg:items-center lg:justify-between">
