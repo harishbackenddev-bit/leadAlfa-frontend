@@ -192,7 +192,7 @@ export default function SubmissionsTab({ campaignPublicId, campaignId }) {
 
 
   const handleOpenReview = useCallback((row) => {
-    const escrowTx = escrowMap[row.creatorId];
+    const escrowTx = escrowMap[row.creatorUserId];
     const escrowStatus = escrowTx?.status;
     const isFunded = FUNDED_STATUSES.includes(escrowStatus);
 
@@ -443,7 +443,7 @@ export default function SubmissionsTab({ campaignPublicId, campaignId }) {
                     SUBMISSION_STATUS[row.status] ||
                     SUBMISSION_STATUS.pending_review;
 
-                  const escrowTx = escrowMap[row.creatorId];
+                  const escrowTx = escrowMap[row.creatorUserId];
                   const escrowStatus = escrowTx?.status;
 
                   const isReleased =
